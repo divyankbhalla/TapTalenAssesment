@@ -1,6 +1,8 @@
 import prisma from "../config/prisma";
 import { bloomFilter } from "../config/bloom-filter";
 import { generateShortCode } from "../utils/short-code";
+import { getExpiryDate } from "../utils/expiration";
+import { isExpired } from "../utils/expiration";
 
 const MAX_ATTEMPTS = 10;
 
@@ -18,9 +20,7 @@ export const createUrl = async (
         );
     }
 
-    const expiresAt = new Date(
-        Date.now() + expiresInHours * 60 * 60 * 1000
-    );
+    const expiresAt = getExpiryDate(expiresInHours);
 
     for (let attempt = 0; attempt < MAX_ATTEMPTS; attempt++) {
         const shortCode = generateShortCode();
@@ -167,6 +167,12 @@ export const getUrlForRedirect = async (
     if (url.expiresAt <= new Date()) {
         throw new Error("URL expired");
     }
+
+    // if (isExpired(url.expiresAt)) {
+    //     return res.status(410).json({
+    //         message: "Short URL has expired",
+    //     });
+    // }
 
     const updatedUrl = await prisma.url.update({
         where: {
