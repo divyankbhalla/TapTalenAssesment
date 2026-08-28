@@ -41,3 +41,5 @@ coverage/
 
 # Stress test output
 stress-test-results/
+
+frontend/.env
